@@ -1,0 +1,8 @@
+node_modules
+.env
+
+opencode.jsonc
+AGENTS.md
+.opencode/
+implementation-plan.md
+*.md
