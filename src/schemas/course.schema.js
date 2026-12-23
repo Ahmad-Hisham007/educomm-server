@@ -17,7 +17,7 @@ export const courseIdParam = z.object({
   id: objectIdString,
 });
 
-const baseCourseFields = {
+const requiredCreateFields = {
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(120),
   description: z
     .string()
@@ -27,27 +27,35 @@ const baseCourseFields = {
   thumbnail: z.string().trim().url("Invalid thumbnail URL"),
   category: z.string().trim().min(2, "Category is required").max(50),
   level: levelEnum,
-  language: languageEnum.default("Bangla"),
   price: z.number().min(0, "Price cannot be negative"),
   totalSeats: z.number().int().positive("totalSeats must be a positive integer"),
-  totalLessons: z.number().int().min(0).default(0),
   durationHours: z.number().positive("durationHours must be positive").optional(),
   durationDays: z.number().positive("durationDays must be positive").optional(),
 };
 
-export const createCourseBody = z
-  .object(baseCourseFields)
-  .refine((data) => data.durationHours || data.durationDays, {
+const createCourseObject = z.object({
+  ...requiredCreateFields,
+  language: languageEnum.default("Bangla"),
+  totalLessons: z.number().int().min(0).default(0),
+});
+
+export const createCourseBody = createCourseObject.refine(
+  (data) => data.durationHours || data.durationDays,
+  {
     message: "Provide durationHours or durationDays",
     path: ["durationHours"],
-  });
+  },
+);
 
+// Every field optional for updates and NO defaults, so omitted fields
+// are never overwritten. Unknown keys are stripped by Zod.
 export const updateCourseBody = z
   .object({
-    ...baseCourseFields,
-    language: languageEnum.optional(),
-    totalLessons: z.number().int().min(0).optional(),
+    ...requiredCreateFields,
+    language: languageEnum,
+    totalLessons: z.number().int().min(0),
   })
+  .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field is required",
   });
