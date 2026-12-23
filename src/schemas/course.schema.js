@@ -1,0 +1,61 @@
+import { z } from "zod";
+
+export const levelEnum = z.enum(["beginner", "intermediate", "advanced"]);
+export const currencyEnum = z.enum(["BDT"]);
+export const languageEnum = z.enum(["English", "Bangla"]);
+export const courseStatusEnum = z.enum(["draft", "pending", "published", "rejected"]);
+
+const baseCourseFields = {
+  title: z.string().trim().min(3, "Title must be at least 3 characters").max(120),
+  description: z
+    .string()
+    .trim()
+    .min(10, "Description must be at least 10 characters")
+    .max(5000),
+  thumbnail: z.string().trim().url("Invalid thumbnail URL"),
+  category: z.string().trim().min(2, "Category is required").max(50),
+  level: levelEnum,
+  language: languageEnum.default("Bangla"),
+  price: z.number().min(0, "Price cannot be negative"),
+  totalSeats: z.number().int().positive("totalSeats must be a positive integer"),
+  totalLessons: z.number().int().min(0).default(0),
+  durationHours: z.number().positive("durationHours must be positive").optional(),
+  durationDays: z.number().positive("durationDays must be positive").optional(),
+};
+
+export const createCourseBody = z
+  .object(baseCourseFields)
+  .refine((data) => data.durationHours || data.durationDays, {
+    message: "Provide durationHours or durationDays",
+    path: ["durationHours"],
+  });
+
+export const updateCourseBody = z
+  .object({
+    ...baseCourseFields,
+    language: languageEnum.optional(),
+    totalLessons: z.number().int().min(0).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });
+
+export const listCoursesQuery = z
+  .object({
+    search: z.string().trim().optional(),
+    category: z.string().trim().optional(),
+    level: levelEnum.optional(),
+    language: languageEnum.optional(),
+    minPrice: z.coerce.number().min(0).optional(),
+    maxPrice: z.coerce.number().min(0).optional(),
+    sort: z.enum(["newest", "price-low", "price-high", "popular"]).default("newest"),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(12),
+  })
+  .refine(
+    (data) =>
+      data.minPrice === undefined ||
+      data.maxPrice === undefined ||
+      data.minPrice <= data.maxPrice,
+    { message: "minPrice cannot be greater than maxPrice", path: ["minPrice"] },
+  );
