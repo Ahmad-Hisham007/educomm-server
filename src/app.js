@@ -7,6 +7,8 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import instructorsRoutes from "./modules/users/instructors.routes.js";
 import coursesRoutes from "./modules/courses/courses.routes.js";
+import enrollmentsRoutes from "./modules/enrollments/enrollments.routes.js";
+import paymentsRoutes from "./modules/payments/payments.routes.js";
 
 const app = express();
 
@@ -48,8 +50,10 @@ app.use("/api/auth", noStore, authRoutes);
 app.use("/api/users", noStore, usersRoutes);
 app.use("/api/instructors", noStore, instructorsRoutes);
 app.use("/api/courses", noStore, coursesRoutes);
+app.use("/api/enrollments", noStore, enrollmentsRoutes);
+app.use("/api/payments", noStore, paymentsRoutes);
 
-// Later phases: /api/enrollments, /api/payments, /api/admin
+// Later phases: /api/admin
 
 app.use(notFoundHandler);
 app.use(errorHandler);
