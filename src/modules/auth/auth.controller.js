@@ -11,27 +11,9 @@ import {
   REFRESH_COOKIE,
 } from "../../utils/jwt.js";
 import { generateUniqueUsername } from "../../utils/slug.js";
+import { toSafeUser } from "../../utils/user.js";
 
 const BCRYPT_ROUNDS = 10;
-
-// Safe user shape returned by the API: never includes passwordHash.
-export function toSafeUser(user) {
-  if (!user) return null;
-  return {
-    id: String(user._id),
-    name: user.name,
-    username: user.username,
-    email: user.email,
-    authProvider: user.authProvider,
-    photoURL: user.photoURL ?? null,
-    phone: user.phone ?? null,
-    bio: user.bio ?? null,
-    role: user.role,
-    status: user.status,
-    createdAt: user.createdAt,
-    updatedAt: user.updatedAt,
-  };
-}
 
 // POST /api/auth/register
 export async function register(req, res) {

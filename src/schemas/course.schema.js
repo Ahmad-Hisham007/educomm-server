@@ -5,6 +5,18 @@ export const currencyEnum = z.enum(["BDT"]);
 export const languageEnum = z.enum(["English", "Bangla"]);
 export const courseStatusEnum = z.enum(["draft", "pending", "published", "rejected"]);
 
+export const objectIdString = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
+
+export const slugOrIdParam = z.object({
+  slugOrId: z.string().trim().min(1).max(200),
+});
+
+export const courseIdParam = z.object({
+  id: objectIdString,
+});
+
 const baseCourseFields = {
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(120),
   description: z

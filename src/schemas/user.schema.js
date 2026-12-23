@@ -7,6 +7,16 @@ export const authProviderEnum = z.enum(["local", "google"]);
 
 export { usernameSchema };
 
+export const usernameParam = z.object({
+  username: usernameSchema,
+});
+
+export const listInstructorsQuery = z.object({
+  search: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
 const phoneSchema = z
   .string()
   .trim()
