@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { getDB } from "./config/db.js";
+import { noStore, notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
+import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
@@ -37,5 +39,14 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
+
+// Private routes: never cached
+app.use("/api/auth", noStore, authRoutes);
+
+// Later phases: /api/users, /api/courses, /api/instructors,
+// /api/enrollments, /api/payments, /api/admin
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
