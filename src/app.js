@@ -5,6 +5,7 @@ import path from "node:path";
 import { getDB } from "./config/db.js";
 import { noStore, notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
 import { ensureDB } from "./middlewares/db.middleware.js";
+import { requestLogger } from "./middlewares/logger.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import instructorsRoutes from "./modules/users/instructors.routes.js";
@@ -14,6 +15,9 @@ import paymentsRoutes from "./modules/payments/payments.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
 
 const app = express();
+
+// Request logs: method, path, status, duration (no cookies/body).
+app.use(requestLogger);
 
 // Trust proxy for Vercel HTTPS cookies
 app.set("trust proxy", 1);
