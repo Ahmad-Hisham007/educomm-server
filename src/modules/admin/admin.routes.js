@@ -10,6 +10,7 @@ import {
   updateCourseStatusBody,
   listAdminUsersQuery,
   listAdminCoursesQuery,
+  listAdminPaymentsQuery,
 } from "../../schemas/admin.schema.js";
 import * as controller from "./admin.controller.js";
 
@@ -46,6 +47,12 @@ router.patch(
   "/courses/:id/status",
   validate({ params: adminCourseIdParam, body: updateCourseStatusBody }),
   asyncHandler(controller.updateCourseStatus),
+);
+
+router.get(
+  "/payments",
+  validate({ query: listAdminPaymentsQuery }),
+  asyncHandler(controller.listPayments),
 );
 
 router.get("/reports", asyncHandler(controller.reports));

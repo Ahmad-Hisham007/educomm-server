@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { objectIdString, courseStatusEnum } from "./course.schema.js";
 import { roleEnum, statusEnum } from "./user.schema.js";
+import { paymentStatusEnum } from "./payment.schema.js";
 
 // Route params use the same ObjectId check as courses.
 export const adminUserIdParam = z.object({ id: objectIdString });
@@ -26,6 +27,12 @@ export const listAdminCoursesQuery = z.object({
   search: z.string().trim().optional(),
   status: courseStatusEnum.optional(),
   category: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const listAdminPaymentsQuery = z.object({
+  status: paymentStatusEnum.optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

@@ -151,6 +151,7 @@ All routes are prefixed with `/api`. Responses are JSON. Auth uses cookies — u
 | `PATCH` | `/api/admin/users/:id/status` | Admin | Block or unblock a user |
 | `GET` | `/api/admin/courses` | Admin | List courses in every status |
 | `PATCH` | `/api/admin/courses/:id/status` | Admin | Publish or reject a course |
+| `GET` | `/api/admin/payments` | Admin | Paginated payments with course/student/instructor info, optional status filter |
 | `GET` | `/api/admin/reports` | Admin | Platform totals, group counts, 6-month revenue |
 
 ## Auth & Security Notes

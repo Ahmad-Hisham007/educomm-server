@@ -182,6 +182,89 @@ export async function updateCourseStatus(req, res) {
   res.status(200).json({ success: true, course: updated });
 }
 
+// Trim joined docs on admin payment rows to basic, admin-safe fields.
+function pickPaymentDetails(doc) {
+  const course = doc.course?.[0];
+  const student = doc.student?.[0];
+  const instructor = doc.instructor?.[0];
+
+  return {
+    _id: doc._id,
+    enrollmentId: doc.enrollmentId,
+    courseId: doc.courseId,
+    studentId: doc.studentId,
+    instructorId: doc.instructorId,
+    amount: doc.amount,
+    currency: doc.currency,
+    status: doc.status,
+    transactionId: doc.transactionId,
+    createdAt: doc.createdAt,
+    course: course
+      ? { _id: course._id, title: course.title, slug: course.slug }
+      : null,
+    student: student
+      ? { _id: student._id, name: student.name, username: student.username }
+      : null,
+    instructor: instructor ? { _id: instructor._id, name: instructor.name } : null,
+  };
+}
+
+// GET /api/admin/payments — paginated payments with basic related docs.
+export async function listPayments(req, res) {
+  const { status, page, limit } = req.validated.query;
+  const collection = getDB().collection("payments");
+
+  const filter = {};
+  if (status) filter.status = status;
+
+  const [docs, total] = await Promise.all([
+    collection
+      .aggregate([
+        { $match: filter },
+        { $sort: { createdAt: -1 } },
+        { $skip: (page - 1) * limit },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "courses",
+            localField: "courseId",
+            foreignField: "_id",
+            as: "course",
+          },
+        },
+        {
+          $lookup: {
+            from: "users",
+            localField: "studentId",
+            foreignField: "_id",
+            as: "student",
+          },
+        },
+        {
+          $lookup: {
+            from: "users",
+            localField: "instructorId",
+            foreignField: "_id",
+            as: "instructor",
+          },
+        },
+      ])
+      .toArray(),
+    collection.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    data: {
+      items: docs.map(pickPaymentDetails),
+      page,
+      limit,
+      total,
+      totalPages: total === 0 ? 0 : Math.ceil(total / limit),
+    },
+  });
+}
+
 // GET /api/admin/reports — platform totals that reconcile with collections.
 export async function reports(req, res) {
   const db = getDB();
