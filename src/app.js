@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "node:path";
 import { getDB } from "./config/db.js";
 import { noStore, notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
 import { ensureDB } from "./middlewares/db.middleware.js";
@@ -24,6 +25,9 @@ app.use(
     credentials: true,
   }),
 );
+
+// Static files (favicon.ico). On Vercel, public/ is served by the CDN too.
+app.use(express.static(path.join(import.meta.dirname, "..", "public")));
 
 app.use(express.json());
 app.use(cookieParser());
