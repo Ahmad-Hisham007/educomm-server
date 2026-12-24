@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { getDB } from "./config/db.js";
 import { noStore, notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
+import { ensureDB } from "./middlewares/db.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import instructorsRoutes from "./modules/users/instructors.routes.js";
@@ -26,6 +27,9 @@ app.use(
 
 app.use(express.json());
 app.use(cookieParser());
+
+// Ensures MongoDB is connected (needed on Vercel serverless cold starts).
+app.use(ensureDB);
 
 // Health check + DB working test route
 app.get("/api/health", async (req, res) => {
