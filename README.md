@@ -78,6 +78,7 @@ curl http://localhost:5000/api/health
 | `PORT` | No | Local port (default `5000`) |
 | `NODE_ENV` | No | `production` enables `Secure` cookies and hides internal error details |
 | `CLIENT_URL` | Yes | Exact frontend origin allowed by CORS (no trailing slash) |
+| `DEMO_LOGIN_ENABLED` | No | `true` enables `POST /api/auth/demo-login` in production (defaults on outside production) |
 | `MONGODB_URI` | Yes | MongoDB connection string |
 | `DB_NAME` | No | Database name (default `educomm`) |
 | `JWT_ACCESS_SECRET` | Yes | Signing secret for access tokens |
@@ -99,6 +100,7 @@ All routes are prefixed with `/api`. Responses are JSON. Auth uses cookies — u
 |---|---|---|---|
 | `POST` | `/api/auth/register` | Public | Create an account and set auth cookies |
 | `POST` | `/api/auth/login` | Public | Email/password login |
+| `POST` | `/api/auth/demo-login` | Public | One-click demo login: body `{ role: "admin" \| "instructor" }` |
 | `POST` | `/api/auth/firebase-google` | Public | Verify Firebase `idToken` and bridge to cookie session |
 | `POST` | `/api/auth/refresh` | Refresh cookie | Rotate refresh token and issue new cookies |
 | `POST` | `/api/auth/logout` | Public | Revoke refresh token and clear cookies |
