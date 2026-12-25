@@ -6,6 +6,7 @@ import {
   registerBody,
   loginBody,
   firebaseGoogleBody,
+  demoLoginBody,
 } from "../../schemas/auth.schema.js";
 import * as controller from "./auth.controller.js";
 
@@ -21,6 +22,12 @@ router.post(
   "/login",
   validate({ body: loginBody }),
   asyncHandler(controller.login),
+);
+
+router.post(
+  "/demo-login",
+  validate({ body: demoLoginBody }),
+  asyncHandler(controller.demoLogin),
 );
 
 router.post(

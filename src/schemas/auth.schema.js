@@ -39,3 +39,8 @@ export const loginBody = z.object({
 export const firebaseGoogleBody = z.object({
   idToken: z.string().min(10, "idToken is required"),
 });
+
+// One-click demo login only supports the demo admin and instructor accounts.
+export const demoLoginBody = z.object({
+  role: z.enum(["admin", "instructor"]),
+});

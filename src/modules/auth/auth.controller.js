@@ -15,6 +15,19 @@ import { toSafeUser } from "../../utils/user.js";
 
 const BCRYPT_ROUNDS = 10;
 
+// Demo accounts used by POST /api/auth/demo-login (one-click frontend buttons).
+const DEMO_ACCOUNTS = {
+  admin: "admin@educomm.test",
+  instructor: "ayesha@educomm.test",
+};
+
+// Enabled by default outside production; on Vercel set DEMO_LOGIN_ENABLED=true.
+function demoLoginEnabled() {
+  if (process.env.DEMO_LOGIN_ENABLED === "true") return true;
+  if (process.env.DEMO_LOGIN_ENABLED === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
 // POST /api/auth/register
 export async function register(req, res) {
   const { name, email, password, username } = req.validated.body;
@@ -101,6 +114,29 @@ export async function login(req, res) {
     throw new AppError(401, "Invalid email or password");
   }
 
+  if (user.status === "blocked") {
+    throw new AppError(403, "Your account has been blocked");
+  }
+
+  await createSession(db, res, user);
+  res.status(200).json({ success: true, user: toSafeUser(user) });
+}
+
+// POST /api/auth/demo-login — one-click login for demo admin/instructor buttons.
+export async function demoLogin(req, res) {
+  if (!demoLoginEnabled()) {
+    throw new AppError(403, "Demo login is disabled");
+  }
+
+  const { role } = req.validated.body;
+  const db = getDB();
+  const user = await db
+    .collection("users")
+    .findOne({ email: DEMO_ACCOUNTS[role] });
+
+  if (!user || user.role !== role) {
+    throw new AppError(404, "Demo account not found");
+  }
   if (user.status === "blocked") {
     throw new AppError(403, "Your account has been blocked");
   }
